@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[심원고등학교] 구입 희망도서 신청 폼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== CSS 변수 관리 ===== */
+  :root {
+    --primary: #1C2B4A;
+    --primary-soft: #33456b;
+    --accent: #C9973E;
+    --accent-light: #F7EFCF;
+    --bg-main: #F4EFE6;
+    --card-bg: #FFFFFF;
+    --text-color: #1F2937;
+    --text-muted: #6B7280;
+    --line-color: #E5E7EB;
+    --error: #E53E3E;
+    --success: #2F855A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Noto Sans KR', sans-serif;
+    background: radial-gradient(circle at 10% 10%, rgba(201,151,62,0.1), transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(28,43,74,0.08), transparent 45%),
+                var(--bg-main);
+    color: var(--text-color);
+    padding: 40px 16px 80px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  /* ===== 카드 레이아웃 ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+
+  .spine {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 12px;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--primary) 0 24px,
+      var(--accent) 24px 28px
+    );
+  }
+
+  .inner {
+    padding: 40px 44px 36px 56px;
+  }
+
+  /* ===== 헤더 영역 ===== */
+  header.form-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--accent-light);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    gap: 16px;
+  }
+
+  .head-text .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--accent-light);
+    border-radius: 20px;
+    padding: 4px 12px;
+    margin-bottom: 8px;
+  }
+
+  .head-text h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 900;
+    font-size: 26px;
+    margin: 0 0 8px;
+    color: var(--primary);
+  }
+
+  .head-text p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .logo {
+    flex-shrink: 0;
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--accent-light), #fff);
+    border: 2px solid var(--accent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .logo img {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  /* ===== Form 필드 ===== */
+  .field {
+    margin-bottom: 22px;
+    position: relative;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+
+  label .num {
+    font-family: 'Noto Serif KR', serif;
+    color: var(--accent);
+  }
+
+  label .req {
+    color: var(--error);
+    font-size: 11px;
+  }
+
+  label .hint {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  input[type=text] {
+    width: 100%;
+    border: 1.5px solid var(--line-color);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-color);
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  input[type=text]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(201, 151, 62, 0.15);
+  }
+
+  input.error {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15);
+    animation: shake 0.2s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .error-msg {
+    display: none;
+    color: var(--error);
+    font-size: 12px;
+    margin-top: 6px;
+  }
+
+  .error-msg.show { display: block; }
+
+  /* ===== 조건부 필드 (학번) ===== */
+  #studentNumWrap {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: all 0.25s ease-out;
+    margin-bottom: 0;
+  }
+
+  #studentNumWrap.open {
+    max-height: 100px;
+    opacity: 1;
+    margin-bottom: 22px;
+  }
+
+  /* ===== 검색 드롭다운 ===== */
+  .search-wrap { position: relative; }
+
+  .dropdown {
+    position: absolute;
+    left: 0; right: 0; top: calc(100% + 6px);
+    background: #fff;
+    border: 1.5px solid var(--accent);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    z-index: 50;
+    max-height: 280px;
+    overflow-y: auto;
+    display: none;
+  }
+
+  .dropdown.open { display: block; }
+
+  .dd-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-color);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .dd-item:hover { background: var(--accent-light); }
+  .dd-item:last-child { border-bottom: none; }
+
+  .dd-item img {
+    width: 36px; height: 50px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #f0f0f0;
+  }
+
+  .dd-text { min-width: 0; }
+  .dd-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dd-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dd-status { padding: 14px; font-size: 13px; color: var(--text-muted); text-align: center; }
+  .dd-status.err { color: var(--error); }
+
+  .dd-manual {
+    padding: 10px;
+    font-size: 12px;
+    color: var(--accent);
+    text-align: center;
+    border-top: 1px dashed var(--line-color);
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  /* ===== 태그 및 버튼 ===== */
+  .autofill-tag {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--success);
+    background: #E6F4EA;
+    border-radius: 12px;
+    padding: 2px 8px;
+    margin-left: 6px;
+  }
+
+  .autofill-tag.show { display: inline-block; }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--line-color);
+  }
+
+  button {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 24px;
+    border-radius: 30px;
+    cursor: pointer;
+    border: 1.5px solid var(--primary);
+    transition: all 0.15s ease;
+  }
+
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(0); }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-soft); }
+  .btn-ghost { background: transparent; color: var(--primary); border-color: var(--line-color); }
+  .btn-ghost:hover { background: var(--accent-light); border-color: var(--accent); }
+
+  .foot-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .key-warning {
+    display: none;
+    background: #FFF5F5;
+    border: 1px solid var(--error);
+    color: var(--error);
+    font-size: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .key-warning.show { display: block; }
+
+  .submit-status {
+    display: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 20px;
+  }
+  .submit-status.show { display: block; }
+  .submit-status.ok { background: #E6F4EA; color: var(--success); }
+  .submit-status.err { background: #FFF5F5; color: var(--error); }
+  .submit-status.pending { background: var(--accent-light); color: var(--primary); }
+
+  /* ===== Print / Mobile ===== */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border-radius: 0; }
+    .actions, .dropdown, .key-warning, .foot-note { display: none !important; }
+  }
+
+  @media (max-width: 520px) {
+    .inner { padding: 28px 20px; }
+    header.form-head { flex-direction: column; align-items: flex-start; }
+    .logo { align-self: flex-end; margin-top: -48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="card">
+    <div class="spine"></div>
+    <div class="inner">
+      <header class="form-head">
+        <div class="head-text">
+          <span class="badge">📚 심원고등학교 도서관</span>
+          <h1>구입 희망도서 신청 폼</h1>
+          <p>읽고 싶은 책이 있나요? 자유롭게 신청해 주세요.<br>도서명을 검색하면 저자, 출판사, 가격이 자동으로 채워집니다.</p>
+        </div>
+        <div class="logo">
+          <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAnQCgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCADyAPIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD32iiigA0UUUAFf314ruS2qIn8I/E9s3p3p+tX99eK7ktqiJ/CPxPbN6d6f
+r314ruS2qIn8I/E9s3p3p+vX99eK7ktqiJ/CPxPbN6d6fr314ruS2qIn8I/E9s3p3p+vX99eK7ktqiJ/CPxPbN6d6fr314ruS2qIn8I/E9s3p3p+v" alt="학교 로고">
+        </div>
+      </header>
+
+      <div id="keyWarning" class="key-warning">
+        ⚠ WebApp URL이 설정되지 않아 연동 기능이 정지되었습니다. 관리자는 스크립트 URL을 수정해 주세요.
+      </div>
+
+      <form id="reqForm" novalidate>
+        <div class="field">
+          <label for="roleInput"><span class="num">1</span> 학생 / 교사 <span class="req">*필수</span></label>
+          <input type="text" id="roleInput" placeholder="예: 학생 또는 교사" required>
+          <div class="error-msg">학생 또는 교사를 입력해 주세요.</div>
+        </div>
+
+        <div id="studentNumWrap">
+          <label for="studentNum"><span class="num">2</span> 학번 <span class="req">*필수</span></label>
+          <input type="text" id="studentNum" placeholder="예: 20413">
+          <div class="error-msg">학번을 입력해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="nameInput"><span class="num">3</span> 이름 <span class="req">*필수</span></label>
+          <input type="text" id="nameInput" required placeholder="신청자 성함">
+          <div class="error-msg">이름을 입력해 주세요.</div>
+        </div>
+
+        <div class="field search-wrap">
+          <label for="titleInput"><span class="num">4</span> 도서명 <span class="req">*필수</span> <span class="hint">(검색 후 클릭 시 아래 항목 자동 입력)</span></label>
+          <input type="text" id="titleInput" placeholder="책 제목을 검색하세요" autocomplete="off" required>
+          <div class="dropdown" id="dropdown"></div>
+          <div class="error-msg">도서명을 입력해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="authorInput"><span class="num">5</span> 저자 <span class="req">*필수</span> <span class="autofill-tag" id="tagAuthor">자동입력</span></label>
+          <input type="text" id="authorInput" required>
+          <div class="error-msg">저자를 입력해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="publisherInput"><span class="num">6</span> 출판사 <span class="req">*필수</span> <span class="autofill-tag" id="tagPublisher">자동입력</span></label>
+          <input type="text" id="publisherInput" required>
+          <div class="error-msg">출판사를 입력해 주세요.</div>
+        </div>
+
+        <div class="field">
+          <label for="priceInput"><span class="num">7</span> 가격 <span class="req">*필수</span> <span class="autofill-tag" id="tagPrice">자동입력</span></label>
+          <input type="text" id="priceInput" placeholder="예: 15,000원" required>
+          <div class="error-msg">가격을 입력해 주세요.</div>
+        </div>
+
+        <div id="submitStatus" class="submit-status"></div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="submitBtn">제출하기</button>
+          <button type="button" class="btn-ghost" id="printBtn">인쇄</button>
+          <button type="button" class="btn-ghost" id="resetBtn">초기화</button>
+        </div>
+
+        <div class="foot-note">
+          * '제출하기' 클릭 시 도서관 구글 시트에 신청 내역이 즉시 반영됩니다.
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbw1H_BKCDjQnokji9UO70UVCqyvWhWH_YHBtjF795Oh8h1dH0VajLVmMyoSiPSD-Lsg/exec";
+
+const isSheetSet = SHEET_WEBAPP_URL && !SHEET_WEBAPP_URL.includes("여기에");
+if (!isSheetSet) {
+  document.getElementById('keyWarning').classList.add('show');
+}
+
+/* ===== 1. 역할(학생/교사)에 따른 학번 필드 토글 ===== */
+const roleInput = document.getElementById('roleInput');
+const studentNumWrap = document.getElementById('studentNumWrap');
+const studentNum = document.getElementById('studentNum');
+
+function syncRole() {
+  const isStudent = roleInput.value.trim().includes('학생');
+  studentNumWrap.classList.toggle('open', isStudent);
+  studentNum.required = isStudent;
+  if (!isStudent) {
+    studentNum.value = '';
+    studentNum.classList.remove('error');
+  }
+}
+roleInput.addEventListener('input', syncRole);
+
+/* ===== 2. 도서 검색 및 JSONP 처리 ===== */
+const titleInput = document.getElementById('titleInput');
+const dropdown = document.getElementById('dropdown');
+const authorInput = document.getElementById('authorInput');
+const publisherInput = document.getElementById('publisherInput');
+const priceInput = document.getElementById('priceInput');
+
+let debounceTimer = null;
+let searchTimeoutGuard = null;
+let latestQuery = '';
+
+function openDropdown(html) {
+  dropdown.innerHTML = html;
+  dropdown.classList.add('open');
+}
+
+function closeDropdown() {
+  dropdown.classList.remove('open');
+}
+
+function showStatus(msg, isErr = false) {
+  openDropdown(`<div class="dd-status${isErr ? ' err' : ''}">${msg}</div>`);
+}
+
+titleInput.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  const q = titleInput.value.trim();
+  clearAutofillTags();
+  if (q.length < 2) { closeDropdown(); return; }
+  debounceTimer = setTimeout(() => runSearch(q), 350);
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-wrap')) closeDropdown();
+});
+
+function runSearch(query) {
+  latestQuery = query;
+  if (!isSheetSet) {
+    showStatus('⚠ 연동 URL 미설정: 직접 입력해 주세요.', true);
+    return;
+  }
+  showStatus('검색 중...');
+
+  const old = document.getElementById('kakao-search-script');
+  if (old) old.remove();
+
+  window.__bookSearchCallback = function(data) {
+    if (query !== latestQuery) return;
+    clearTimeout(searchTimeoutGuard);
+
+    if (!data || data.error) {
+      showStatus('⚠ 검색 실패: 직접 입력해 주세요.', true);
+      return;
+    }
+    if (!data.items || data.items.length === 0) {
+      showStatus('검색 결과가 없습니다.');
+      return;
+    }
+    renderResults(data.items);
+  };
+
+  const url = `${SHEET_WEBAPP_URL}${SHEET_WEBAPP_URL.includes('?') ? '&' : '?'}action=search&query=${encodeURIComponent(query)}&callback=__bookSearchCallback`;
+
+  const script = document.createElement('script');
+  script.id = 'kakao-search-script';
+  script.src = url;
+  script.onerror = () => showStatus('⚠ 연결 실패: 직접 입력해 주세요.', true);
+  document.body.appendChild(script);
+
+  clearTimeout(searchTimeoutGuard);
+  searchTimeoutGuard = setTimeout(() => {
+    showStatus('⚠ 응답 시간 초과: 직접 입력해 주세요.', true);
+  }, 5000);
+}
+
+function renderResults(items) {
+  const rows = items.map((it, i) => `
+    <div class="dd-item" data-i="${i}">
+      ${it.cover ? `<img src="${it.cover}" alt="">` : ''}
+      <div class="dd-text">
+        <div class="dd-title">${escapeHtml(it.title || '')}</div>
+        <div class="dd-sub">${escapeHtml(it.author || '')} · ${escapeHtml(it.publisher || '')} · ${it.price ? Number(it.price).toLocaleString() + '원' : '가격 정보 없음'}</div>
+      </div>
+    </div>
+  `).join('');
+
+  openDropdown(rows + `<div class="dd-manual" id="ddManual">원하는 책이 없나요? 직접 입력할게요.</div>`);
+
+  dropdown.querySelectorAll('.dd-item').forEach(el => {
+    el.addEventListener('click', () => {
+      applyResult(items[Number(el.dataset.i)]);
+      closeDropdown();
+    });
+  });
+
+  document.getElementById('ddManual').addEventListener('click', closeDropdown);
+}
+
+function applyResult(it) {
+  titleInput.value = stripHtml(it.title || '');
+  authorInput.value = stripHtml(it.author || '');
+  publisherInput.value = stripHtml(it.publisher || '');
+  priceInput.value = it.price ? Number(it.price).toLocaleString() + '원' : '';
+  showAutofillTags();
+}
+
+function showAutofillTags() {
+  ['tagAuthor', 'tagPublisher', 'tagPrice'].forEach(id => document.getElementById(id).classList.add('show'));
+}
+
+function clearAutofillTags() {
+  ['tagAuthor', 'tagPublisher', 'tagPrice'].forEach(id => document.getElementById(id).classList.remove('show'));
+}
+
+[authorInput, publisherInput, priceInput].forEach(el => el.addEventListener('input', clearAutofillTags));
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function stripHtml(s) {
+  const d = document.createElement('div');
+  d.innerHTML = s;
+  return d.textContent || '';
+}
+
+/* ===== 3. 유효성 검사 및 Submit 로직 ===== */
+function getRequiredFields() {
+  const fields = [roleInput, document.getElementById('nameInput'), titleInput, authorInput, publisherInput, priceInput];
+  if (studentNum.required) fields.splice(1, 0, studentNum);
+  return fields;
+}
+
+function validateForm() {
+  let firstInvalid = null;
+  getRequiredFields().forEach(f => {
+    const bad = !f.value.trim();
+    f.classList.toggle('error', bad);
+    const msg = f.parentElement.querySelector('.error-msg');
+    if (msg) msg.classList.toggle('show', bad);
+    if (bad && !firstInvalid) firstInvalid = f;
+  });
+
+  if (firstInvalid) {
+    firstInvalid.focus();
+    firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+  return true;
+}
+
+const submitStatus = document.getElementById('submitStatus');
+
+function setStatus(text, kind) {
+  submitStatus.textContent = text;
+  submitStatus.className = `submit-status show ${kind || ''}`;
+}
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+  if (!validateForm()) return;
+
+  if (!isSheetSet) {
+    setStatus('⚠ 구글 시트 연동 URL이 설정되지 않았습니다.', 'err');
+    return;
+  }
+
+  const payload = {
+    role: roleInput.value.trim(),
+    studentNum: studentNum.value.trim(),
+    name: document.getElementById('nameInput').value.trim(),
+    title: titleInput.value.trim(),
+    author: authorInput.value.trim(),
+    publisher: publisherInput.value.trim(),
+    price: priceInput.value.trim()
+  };
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  setStatus('제출 처리 중...', 'pending');
+
+  fetch(SHEET_WEBAPP_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    setStatus('✔ 정상적으로 제출되었습니다. 감사합니다!', 'ok');
+    btn.disabled = false;
+  })
+  .catch(() => {
+    setStatus('⚠ 제출 실패: 네트워크를 확인해 주세요.', 'err');
+    btn.disabled = false;
+  });
+});
+
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('입력된 내용을 모두 삭제하시겠습니까?')) return;
+  document.getElementById('reqForm').reset();
+  syncRole();
+  clearAutofillTags();
+  closeDropdown();
+  submitStatus.classList.remove('show');
+  document.querySelectorAll('input').forEach(i => i.classList.remove('error'));
+  document.querySelectorAll('.error-msg').forEach(m => m.classList.remove('show'));
+});
+</script>
+</body>
+</html>
